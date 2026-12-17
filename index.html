@@ -48,7 +48,9 @@
     html:not(.dark) ::-webkit-scrollbar-thumb { background: #cbd5e1; }
 
     #fsQrCanvasWrap canvas,
-    #fsQrCanvasWrap img {
+    #fsQrCanvasWrap img,
+    #qrcodeCanvasContainer canvas,
+    #qrcodeCanvasContainer img {
       width: 100% !important;
       height: 100% !important;
       object-fit: contain;
@@ -555,6 +557,20 @@
       <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
       <span id="fsQrCount" class="text-base sm:text-lg font-extrabold tabular-nums">0 / 0</span>
     </div>
+
+    <!-- Anti-Proxy Security Countdown Badge -->
+    <!-- Top-Left: Live Head Count + Refresh Countdown side by side -->
+      <div class="fixed top-4 left-4 z-10 flex items-center gap-2.5">
+        <div class="flex items-center gap-6 px-4 py-2 rounded-full bg-slate-900 text-white shadow-lg">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="fsQrCount" class="text-base sm:text-lg font-extrabold tabular-nums">0 / 0</span>
+        </div>
+
+        <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-white text-sm sm:text-base font-mono font-bold border border-slate-700 shadow-lg">
+          <i data-lucide="shield-check" class="w-4 h-4 text-teal-400"></i>
+          <span>Refreshes in <strong id="fsQrCountdownText" class="text-indigo-400">7s</strong></span>
+        </div>
+      </div>
 
     <!-- Top-Right: Close Button -->
     <button onclick="closeQrFullscreen()"
@@ -1248,6 +1264,10 @@
         console.error('Missing #qrFullscreenModal');
         return;
       }
+
+      const fsCountEl = document.getElementById('fsQrCountdownText');
+      if (fsCountEl) fsCountEl.innerText = `${qrTimerSeconds}s`;
+      lucide.createIcons();
 
       refreshFullscreenQrCanvas();
       modal.classList.remove('hidden');
@@ -3667,6 +3687,7 @@
       document.getElementById('rosterCountBadge').innerText = `${filteredRoster.length} / ${total} Students`;
 
       updateFullscreenQrCount(pCount + lCount, total);
+      updateLiveQRTicker();
 
       updateChartData(pCount, lCount, aCount + unCount);
     }
@@ -3939,6 +3960,9 @@
       const clockEl = document.getElementById('liveClockText');
       const countEl = document.getElementById('qrCountdownText');
 
+      const fsCountEl = document.getElementById('fsQrCountdownText');
+      if (fsCountEl) fsCountEl.innerText = `${qrTimerSeconds}s`;
+
       generateNewQRToken();
 
       setInterval(() => {
@@ -3950,6 +3974,9 @@
           generateNewQRToken();
         }
         if (countEl) countEl.innerText = `${qrTimerSeconds}s`;
+
+        const fsCountEl = document.getElementById('fsQrCountdownText');
+        if (fsCountEl) fsCountEl.innerText = `${qrTimerSeconds}s`;
       }, 1000);
     }
 
