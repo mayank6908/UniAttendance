@@ -27,6 +27,8 @@
 
   <!-- QRCode.js Library for dynamic QR generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script src="https://www.google.com/recaptcha/enterprise.js?render=6LcvvUkuAAAAACnNlIq9Viv1mh5Fcyzg_47nnIfZ"></script>
   
 
   <!-- Firebase v10 Compat JS SDKs -->
@@ -44,6 +46,16 @@
     /* Light mode scrollbar overrides */
     html:not(.dark) ::-webkit-scrollbar-track { background: #f1f5f9; }
     html:not(.dark) ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+
+    #fsQrCanvasWrap canvas,
+    #fsQrCanvasWrap img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
 
     @keyframes pulseRing {
       0% { transform: scale(0.96); opacity: 0.85; }
@@ -534,20 +546,27 @@
 
   </div>
 
-  <!-- ================= FULLSCREEN PROJECTOR QR OVERLAY ================= -->
-  <div id="qrFullscreenOverlay"
-    class="hidden fixed inset-0 z-[9999] bg-white flex items-center justify-center p-4">
+  <!-- Fullscreen QR Projector Modal -->
+  <div id="qrFullscreenModal"
+      class="hidden fixed inset-0 z-50 bg-white flex items-center justify-center p-4">
 
-    <!-- Close (X) Button -->
-    <button type="button" onclick="closeQrFullscreen()"
-      aria-label="Close Fullscreen QR"
-      class="fixed top-5 right-5 w-12 h-12 rounded-full bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-lg transition cursor-pointer">
-      <i data-lucide="x" class="w-6 h-6"></i>
+    <!-- Top-Left: Live Head Count -->
+    <div class="fixed top-4 left-4 flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-900 text-white shadow-lg">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="fsQrCount" class="text-base sm:text-lg font-extrabold tabular-nums">0 / 0</span>
+    </div>
+
+    <!-- Top-Right: Close Button -->
+    <button onclick="closeQrFullscreen()"
+            aria-label="Close fullscreen QR"
+            class="fixed top-4 right-4 w-11 h-11 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-lg flex items-center justify-center text-xl font-bold transition">
+      ×
     </button>
 
-    <!-- Only the QR Code -->
-    <div id="qrFullscreenStage"
-      class="flex items-center justify-center w-full h-full">
+    <!-- Center: Maximized QR Code -->
+    <div id="fsQrCanvasWrap"
+        class="w-[84vmin] h-[84vmin] flex items-center justify-center">
+      <!-- Render/move your QR canvas or img here -->
     </div>
   </div>
 
@@ -1201,45 +1220,72 @@
       stage.appendChild(img);
     }
 
+    function refreshFullscreenQrCanvas() {
+      const wrap = document.getElementById('fsQrCanvasWrap');
+      if (!wrap) return;
+
+      const mainQrCanvas = document.querySelector('#qrcodeCanvasContainer canvas');
+      const mainQrImg = document.querySelector('#qrcodeCanvasContainer img');
+
+      wrap.innerHTML = '';
+      if (mainQrCanvas) {
+        const clone = document.createElement('canvas');
+        clone.width = mainQrCanvas.width;
+        clone.height = mainQrCanvas.height;
+        clone.getContext('2d').drawImage(mainQrCanvas, 0, 0);
+        wrap.appendChild(clone);
+      } else if (mainQrImg) {
+        const img = document.createElement('img');
+        img.src = mainQrImg.src;
+        img.alt = 'Live Attendance QR';
+        wrap.appendChild(img);
+      }
+    }
+
     function openQrFullscreen() {
-      const overlay = document.getElementById('qrFullscreenOverlay');
-      if (!overlay) return;
-
-      syncFullscreenQr();
-      overlay.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-
-      if (typeof lucide !== 'undefined') lucide.createIcons();
-
-      // Trigger true browser fullscreen for maximum projector space
-      if (overlay.requestFullscreen) {
-        overlay.requestFullscreen().catch(() => {});
+      const modal = document.getElementById('qrFullscreenModal');
+      if (!modal) {
+        console.error('Missing #qrFullscreenModal');
+        return;
       }
 
-      // Keep the fullscreen QR synced as the 7-second token rotates
-      if (qrFsSyncTimer) clearInterval(qrFsSyncTimer);
-      qrFsSyncTimer = setInterval(syncFullscreenQr, 500);
+      refreshFullscreenQrCanvas();
+      modal.classList.remove('hidden');
+
+      if (modal.requestFullscreen) {
+        modal.requestFullscreen().catch(() => {});
+      }
     }
 
     function closeQrFullscreen() {
-      const overlay = document.getElementById('qrFullscreenOverlay');
-      if (overlay) overlay.classList.add('hidden');
-      document.body.style.overflow = '';
+      const modal = document.getElementById('qrFullscreenModal');
+      if (modal) modal.classList.add('hidden');
 
-      if (qrFsSyncTimer) {
-        clearInterval(qrFsSyncTimer);
-        qrFsSyncTimer = null;
-      }
-
-      if (document.fullscreenElement && document.exitFullscreen) {
+      if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
     }
+
+    function updateFullscreenQrCount(presentCount, totalCount) {
+      const el = document.getElementById('fsQrCount');
+      if (el) el.innerText = `${presentCount} / ${totalCount}`;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeQrFullscreen();
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) closeQrFullscreen();
+    });
+
+    
 
     // Also close cleanly if the teacher presses Escape
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeQrFullscreen();
     });
+
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement) closeQrFullscreen();
     });
@@ -3620,6 +3666,8 @@
       document.getElementById('kpiPresentPct').innerText = `${pct}% Attendance`;
       document.getElementById('rosterCountBadge').innerText = `${filteredRoster.length} / ${total} Students`;
 
+      updateFullscreenQrCount(pCount + lCount, total);
+
       updateChartData(pCount, lCount, aCount + unCount);
     }
 
@@ -3955,8 +4003,8 @@
       try {
         new QRCode(container, {
           text: text,
-          width: 200,
-          height: 200,
+          width: 800,
+          height: 800,
           colorDark: "#0f172a",
           colorLight: "#ffffff",
           correctLevel: (QRCode.CorrectLevel && QRCode.CorrectLevel.H) ? QRCode.CorrectLevel.H : 2
@@ -3965,6 +4013,11 @@
         console.error("QR Code Generation Error:", e);
         const encodedUrl = encodeURIComponent(text);
         container.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodedUrl}" alt="Live QR Code" class="w-full h-full object-contain rounded-xl" />`;
+      }
+
+      const fsModal = document.getElementById('qrFullscreenModal');
+      if (fsModal && !fsModal.classList.contains('hidden')) {
+        setTimeout(refreshFullscreenQrCanvas, 50);
       }
     }
 
