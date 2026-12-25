@@ -4,11 +4,27 @@
   <p><strong>Atharva University, Mumbai</strong></p>
   <p>A real-time, anti-proxy faculty attendance management and smart QR projection platform powered by Firebase Firestore.</p>
 
+  <p>
+    <a href="https://uniattendance-lbrj.onrender.com" target="_blank">
+      <img src="https://img.shields.io/badge/🚀_Live_Demo-Open_Website-4F46E5?style=for-the-badge" alt="Live Demo" />
+    </a>
+  </p>
+
   ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
   ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
   ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
   ![Firebase](https://img.shields.io/badge/Firebase_Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
 </div>
+
+---
+
+## 🌐 Live Demo
+
+Try out the deployed faculty dashboard directly in your browser:
+
+👉 **[Open UniAttendance Live Demo](https://uniattendance-lbrj.onrender.com)**
+
+*(Replace `https://YOUR-LIVE-DEMO-URL.com` with your actual GitHub Pages / Firebase Hosting / Vercel / Netlify URL.)*
 
 ---
 
