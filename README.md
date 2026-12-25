@@ -24,7 +24,6 @@ Try out the deployed faculty dashboard directly in your browser:
 
 👉 **[Open UniAttendance Live Demo](https://uniattendance-lbrj.onrender.com)**
 
-*(Replace `https://YOUR-LIVE-DEMO-URL.com` with your actual GitHub Pages / Firebase Hosting / Vercel / Netlify URL.)*
 
 ---
 
